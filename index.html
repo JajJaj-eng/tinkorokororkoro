@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>偽着信メーカー</title>
+    <!-- ここを修正しました -->
+    <script src="https://line-scdn.net"></script>
+    <style>
+        body { text-align: center; padding-top: 50px; font-family: sans-serif; background: #f4f7f6; }
+        .input-area { margin-bottom: 20px; }
+        input { padding: 10px; font-size: 16px; border-radius: 5px; border: 1px solid #ccc; width: 80%; max-width: 300px; }
+        .btn { padding: 15px 30px; font-size: 18px; font-weight: bold; cursor: pointer; background: #06C755; color: white; border: none; border-radius: 10px; }
+        .btn:disabled { background: #ccc; }
+    </style>
+</head>
+<body>
+
+    <h2>偽着信メッセージ送信</h2>
+    
+    <div class="input-area">
+        <input type="text" id="fakeText" placeholder="例：キャンセル" value="キャンセル">
+    </div>
+
+    <button id="sendBtn" class="btn" onclick="sendFakeCall()" disabled>読み込み中...</button>
+    <p id="msg">LIFFを初期化しています...</p>
+
+    <script>
+        const LIFF_ID = '2009942441-hUs2P0y1'; 
+
+        liff.init({ liffId: LIFF_ID })
+            .then(() => {
+                if (!liff.isLoggedIn()) {
+                    liff.login();
+                } else {
+                    const btn = document.getElementById('sendBtn');
+                    btn.disabled = false;
+                    btn.innerText = '送信先を選んで送る';
+                    document.getElementById('msg').innerText = '準備OK！';
+                }
+            })
+            .catch(err => { document.getElementById('msg').innerText = 'エラー: ' + err; });
+
+        async function sendFakeCall() {
+            const text = document.getElementById('fakeText').value;
+
+            const result = await liff.shareTargetPicker([
+                {
+                    "type": "flex",
+                    "altText": "着信メッセージ",
+                    "contents": {
+                        "type": "bubble",
+                        "size": "nano",
+                        "styles": { "body": { "backgroundColor": "#C6EFAD" } },
+                        "body": {
+                            "type": "box",
+                            "layout": "vertical",
+                            "contents": [
+                                {
+                                    "type": "icon",
+                                    "url": "https://flaticon.com", // ここを修正しました
+                                    "size": "xl"
+                                },
+                                {
+                                    "type": "text",
+                                    "text": text,
+                                    "weight": "bold",
+                                    "size": "md",
+                                    "align": "center",
+                                    "margin": "md"
+                                }
+                            ],
+                            "alignItems": "center",
+                            "justifyContent": "center",
+                            "paddingAll": "20px"
+                        }
+                    }
+                }
+            ]);
+
+            if (result) {
+                liff.closeWindow();
+            }
+        }
+    </script>
+</body>
+</html>
